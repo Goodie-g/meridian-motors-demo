@@ -3,6 +3,12 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 
 import { seedSettings } from "@/lib/seed";
+import {
+  BODY_TYPES,
+  CONDITIONS,
+  FUEL_TYPES,
+  TRANSMISSIONS,
+} from "@/lib/constants";
 import { slugify } from "@/lib/utils";
 import type {
   AdminEnquiryFilters,
@@ -50,8 +56,8 @@ const VEHICLE_SELECT = "*, vehicle_images(*), vehicle_features(*)";
 const ENQUIRY_SELECT =
   "*, vehicles(id, make, model, year, slug, stock_reference)";
 const VEHICLE_SUMMARY_SELECT = "id, make, model, year, slug, stock_reference";
-const BODY_TYPES = ["SUV", "Sedan", "Hatchback", "Pickup", "Van", "Coupe"];
 const LUXURY_MAKES = ["Mercedes-Benz", "BMW", "Land Rover", "Audi", "Range Rover"];
+const NO_MATCH_ID = "00000000-0000-0000-0000-000000000000";
 
 type Db = NonNullable<Awaited<ReturnType<typeof createSupabaseServerClient>>>;
 
@@ -155,10 +161,13 @@ export async function getPublishedVehicles(
         `make.ilike.%${term}%`,
         `model.ilike.%${term}%`,
         `stock_reference.ilike.%${term}%`,
-        `body_type.ilike.%${term}%`,
         `exterior_colour.ilike.%${term}%`,
       ];
       if (/^\d{4}$/.test(term)) clauses.push(`year.eq.${term}`);
+      const bodyType = BODY_TYPES.find(
+        (value) => value.toLowerCase() === term.toLowerCase(),
+      );
+      if (bodyType) clauses.push(`body_type.eq.${bodyType}`);
       orGroups.push(clauses.join(","));
     }
   }
@@ -173,11 +182,37 @@ export async function getPublishedVehicles(
     query = query.lte("mileage", filters.maxMileage);
   }
   if (filters.transmission) {
-    query = query.ilike("transmission", filters.transmission);
+    const value = TRANSMISSIONS.find(
+      (item) => item.toLowerCase() === filters.transmission!.toLowerCase(),
+    );
+    query = value
+      ? query.eq("transmission", value)
+      : query.eq("id", NO_MATCH_ID);
   }
-  if (filters.fuelType) query = query.ilike("fuel_type", filters.fuelType);
-  if (filters.bodyType) query = query.ilike("body_type", filters.bodyType);
-  if (filters.condition) query = query.ilike("condition", filters.condition);
+  if (filters.fuelType) {
+    const value = FUEL_TYPES.find(
+      (item) => item.toLowerCase() === filters.fuelType!.toLowerCase(),
+    );
+    query = value
+      ? query.eq("fuel_type", value)
+      : query.eq("id", NO_MATCH_ID);
+  }
+  if (filters.bodyType) {
+    const value = BODY_TYPES.find(
+      (item) => item.toLowerCase() === filters.bodyType!.toLowerCase(),
+    );
+    query = value
+      ? query.eq("body_type", value)
+      : query.eq("id", NO_MATCH_ID);
+  }
+  if (filters.condition) {
+    const value = CONDITIONS.find(
+      (item) => item.toLowerCase() === filters.condition!.toLowerCase(),
+    );
+    query = value
+      ? query.eq("condition", value)
+      : query.eq("id", NO_MATCH_ID);
+  }
 
   const category = filters.category?.toLowerCase();
   if (category) {
