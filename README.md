@@ -1,36 +1,86 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Meridian Motors
 
-## Getting Started
+A premium vehicle dealership website and inventory administration dashboard for Meridian Motors in Dar es Salaam, Tanzania.
 
-First, run the development server:
+## Features
+
+- Public home, inventory, vehicle detail, about, services, contact, privacy, and terms pages.
+- Responsive inventory search, filters, sorting, vehicle galleries, WhatsApp links, and enquiry forms.
+- Protected dealer dashboard for inventory, enquiries, image uploads, and showroom settings.
+- Supabase PostgreSQL, Auth, and Storage integration with row-level security.
+- Local JSON demo repository when Supabase environment variables are not configured.
+- Seed inventory and optimized local vehicle photography.
+
+## Local demo
+
+Requirements: Node.js 20.9+ and npm.
 
 ```bash
+npm install
+Copy-Item .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). With Supabase variables blank, the app uses the local JSON database at `data/demo-db.json` and stores uploads under `data/uploads/`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Demo dealer account:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Email: `admin@meridianmotors.co.tz`
+- Password: `Meridian2026!`
 
-## Learn More
+You can change these values in `.env.local` with `DEMO_ADMIN_EMAIL` and `DEMO_ADMIN_PASSWORD`. The first run creates the demo database; later runs preserve changes made in the admin dashboard. To reset it, stop the server and remove `data/demo-db.json` manually.
 
-To learn more about Next.js, take a look at the following resources:
+The local JSON repository is intended for evaluation and development, not as the backing store for a serverless or multi-instance production deployment.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Supabase setup
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The application selects Supabase whenever both `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are set. It uses only the public anon key and the signed-in user's request cookies; **never add a service-role key to this application**.
 
-## Deploy on Vercel
+1. Create a Supabase project.
+2. In the Supabase SQL Editor, run the migrations in order: `0001_initial_schema.sql`, then `0002_off_road_feature_category.sql`.
+3. Optionally run `supabase/seed.sql` to add the demonstration settings, vehicles, features, images, and enquiries. Seeded vehicle photography is served from the app's `public/vehicles/` assets.
+4. In Supabase Authentication, create the initial dealer user and confirm its email. The database trigger creates the corresponding `public.profiles` row with the `staff` role.
+5. Promote the initial dealer account in the SQL Editor:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+   ```sql
+   update public.profiles
+   set role = 'admin'
+   where email = 'your-admin@example.com';
+   ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+6. Copy `.env.example` to `.env.local` and set:
+
+   ```dotenv
+   NEXT_PUBLIC_SITE_URL=http://localhost:3000
+   NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
+   SUPABASE_STORAGE_BUCKET=vehicle-images
+   ```
+
+7. Restart the development server and sign in at `/admin/login` with the Supabase Auth account. Demo credentials are not shown in Supabase mode.
+
+The migration creates the public `vehicle-images` bucket, limits uploads to 8 MB and approved image MIME types, and applies RLS policies. Public visitors can read published listings and submit new enquiries. Only authenticated profiles with `role = 'admin'` can manage dealership content, media, and enquiries. Storage objects are publicly readable; uploads, updates, and deletes require an admin session.
+
+To add another staff or admin account, create/invite the user in Supabase Auth. The trigger assigns `staff`; promote only trusted accounts with an explicit SQL update. Do not expose profile role changes through public forms.
+
+For production, set the same Supabase variables and the canonical `NEXT_PUBLIC_SITE_URL` in the hosting provider. Configure Supabase Auth's allowed redirect URLs for the deployed domain. The in-memory rate limiter is useful for a single-instance demo; use a distributed limiter (for example, Redis/Upstash or a database-backed counter) for multi-instance production traffic.
+
+## Data and generated seed
+
+`scripts/generate-supabase-seed.mjs` regenerates `supabase/seed.sql` from `data/demo-db.json`:
+
+```bash
+node scripts/generate-supabase-seed.mjs
+```
+
+Do this after intentionally changing the demo catalog/settings and before committing an updated seed. The JSON database, its lock/temp files, and local uploads are ignored by Git.
+
+## Validation
+
+```bash
+npm run lint
+npx tsc --noEmit
+npm run build
+```
+
+Supabase runtime flows require a configured project and cannot be tested with only the local demo environment.

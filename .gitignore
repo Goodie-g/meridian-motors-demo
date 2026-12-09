@@ -32,6 +32,13 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+
+# Local demo data and uploads are runtime-only; production uses Supabase.
+/data/demo-db.json
+/data/demo-db.json.lock
+/data/demo-db.json.*.tmp
+/data/uploads/
 
 # vercel
 .vercel
