@@ -30,6 +30,8 @@ Demo dealer account:
 
 You can change these values in `.env.local` with `DEMO_ADMIN_EMAIL` and `DEMO_ADMIN_PASSWORD`. The first run creates the demo database; later runs preserve changes made in the admin dashboard. To reset it, stop the server and remove `data/demo-db.json` manually.
 
+To run an editable demo locally while keeping Supabase configured in `.env.local`, stop any running Next.js dev server and use `npm run dev:demo`. It binds only to `127.0.0.1`; vehicle, enquiry, settings, and upload changes are stored in this computer's local demo files and never sync to Supabase or the hosted site. Use this mode to demonstrate admin editing safely.
+
 The local JSON repository is intended for evaluation and development, not as the backing store for a serverless or multi-instance production deployment.
 
 ## Supabase setup
@@ -37,10 +39,10 @@ The local JSON repository is intended for evaluation and development, not as the
 The application selects Supabase whenever both `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are set. It uses only the public anon key and the signed-in user's request cookies; **never add a service-role key to this application**.
 
 1. Create a Supabase project.
-2. In the Supabase SQL Editor, run the migrations in order: `0001_initial_schema.sql`, then `0002_off_road_feature_category.sql`.
+2. In the Supabase SQL Editor, run the migrations in order: `0001_initial_schema.sql`, `0002_off_road_feature_category.sql`, then `0003_read_only_admin_demo.sql`.
 3. Optionally run `supabase/seed.sql` to add the demonstration settings, vehicles, features, images, and enquiries. Seeded vehicle photography is served from the app's `public/vehicles/` assets.
-4. In Supabase Authentication, create the initial dealer user and confirm its email. The database trigger creates the corresponding `public.profiles` row with the `staff` role.
-5. Promote the initial dealer account in the SQL Editor:
+4. No Supabase admin account is needed for the public demo. If you want a private, read-only dashboard account, create a user in Supabase Authentication and confirm its email. The database trigger creates the corresponding `public.profiles` row with the `staff` role.
+5. To give that account read-only dashboard access, promote it in the SQL Editor:
 
    ```sql
    update public.profiles
@@ -59,9 +61,9 @@ The application selects Supabase whenever both `NEXT_PUBLIC_SUPABASE_URL` and `N
 
 7. Restart the development server and sign in at `/admin/login` with the Supabase Auth account. Demo credentials are not shown in Supabase mode.
 
-The migration creates the public `vehicle-images` bucket, limits uploads to 8 MB and approved image MIME types, and applies RLS policies. Public visitors can read published listings and submit new enquiries. Only authenticated profiles with `role = 'admin'` can manage dealership content, media, and enquiries. Storage objects are publicly readable; uploads, updates, and deletes require an admin session.
+The migrations create the public `vehicle-images` bucket, limit uploads to 8 MB and approved image MIME types, and apply RLS policies. Public visitors can read published listings and submit new enquiries. In hosted demo mode, admins may inspect data but cannot change shared inventory, settings, enquiries, media, or account passwords through the app. Public storage reads remain enabled; storage writes are disabled.
 
-To add another staff or admin account, create/invite the user in Supabase Auth. The trigger assigns `staff`; promote only trusted accounts with an explicit SQL update. Do not expose profile role changes through public forms.
+For editable admin testing on your own computer, leave the Supabase variables blank locally so the app uses the local JSON demo repository and demo credentials. Those local edits do not affect the hosted Supabase site. Do not create a shared Supabase admin account for a public demo unless you intend to maintain shared content.
 
 For production, set the same Supabase variables and the canonical `NEXT_PUBLIC_SITE_URL` in the hosting provider. Configure Supabase Auth's allowed redirect URLs for the deployed domain. The in-memory rate limiter is useful for a single-instance demo; use a distributed limiter (for example, Redis/Upstash or a database-backed counter) for multi-instance production traffic.
 

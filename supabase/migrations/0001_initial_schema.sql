@@ -191,7 +191,7 @@ create table if not exists public.vehicles (
     setweight(to_tsvector('simple', coalesce(engine_capacity, '')), 'C') ||
     setweight(to_tsvector('simple', coalesce(exterior_colour, '')), 'C') ||
     setweight(to_tsvector('simple', coalesce(short_description, '')), 'C') ||
-    setweight(to_tsvector('simple', year::text || ' ' || body_type::text), 'D')
+    setweight(to_tsvector('simple', year::text), 'D')
   ) stored
 );
 

@@ -14,5 +14,8 @@ export const SUPABASE_STORAGE_BUCKET =
  * are present. No service-role key is ever read by the application.
  */
 export function isSupabaseConfigured() {
-  return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+  return (
+    process.env.NEXT_PUBLIC_DEMO_MODE !== "true" &&
+    Boolean(SUPABASE_URL && SUPABASE_ANON_KEY)
+  );
 }

@@ -1,5 +1,5 @@
 -- Meridian Motors — demo seed data generated from data/demo-db.json.
--- Run after 0001_initial_schema.sql. Safe to run more than once.
+-- Run after all migrations in supabase/migrations/. Safe to run more than once.
 -- Create the first admin user in Supabase Auth, then promote the matching
 -- public.profiles row: update public.profiles set role = 'admin' where email = '...';
 

@@ -80,7 +80,13 @@ export const changeAdminPassword = (
   currentPassword: string,
   newPassword: string,
 ) =>
-  active().changeAdminPassword(email, currentPassword, newPassword);
+  isSupabaseConfigured()
+    ? Promise.reject(
+        new Error(
+          "Password changes are disabled for the hosted demo. Use local demo mode for editable testing.",
+        ),
+      )
+    : demo.changeAdminPassword(email, currentPassword, newPassword);
 export const addEnquiry = (input: Parameters<typeof demo.addEnquiry>[0]) =>
   active().addEnquiry(input);
 export const getVehicleSummaries = () => active().getVehicleSummaries();
