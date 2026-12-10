@@ -11,6 +11,7 @@ import {
 import { Loader2 } from "lucide-react";
 
 import type { VehicleActionState } from "@/app/actions/vehicles";
+import type { SaleActionState } from "@/app/actions/sales";
 import type { SettingsActionState } from "@/app/actions/settings";
 import type {
   Availability,
@@ -19,6 +20,10 @@ import type {
   MediaAsset,
   VehicleStatus,
 } from "@/lib/types";
+import {
+  buildSaleVehicleOptions,
+  type SaleVehicleOption,
+} from "@/lib/sales-report";
 
 import { clearSandboxSession, readSandboxSession } from "./auth";
 import {
@@ -30,10 +35,13 @@ import { prepareSandboxImages } from "./images";
 import {
   addMediaToState,
   deleteEnquiryFromState,
+  deleteSaleFromState,
   deleteVehicleFromState,
+  parseSaleForm,
   parseSettingsForm,
   parseVehicleForm,
   removeMediaFromState,
+  saveSaleToState,
   saveSettingsToState,
   saveVehicleToState,
   setEnquiryStatusInState,
@@ -42,7 +50,7 @@ import {
   setVehicleStatusInState,
   validatePasswordChange,
 } from "./mutations";
-import { createSandboxSeed } from "./seed";
+import { createSandboxSeed, ensureSandboxState } from "./seed";
 import {
   selectDashboard,
   selectEnquiryStats,
@@ -79,12 +87,18 @@ interface SandboxContextValue {
   setVehicleAvailability: (id: string, availability: Availability) => void;
   setEnquiryStatus: (id: string, status: EnquiryStatus) => void;
   removeEnquiry: (id: string) => void;
+  recordSale: (
+    previous: SaleActionState,
+    formData: FormData,
+  ) => Promise<SaleActionState>;
+  removeSale: (formData: FormData) => Promise<void>;
   uploadVehicleImages: (files: File[]) => Promise<UploadedImage[]>;
   uploadMedia: (files: File[]) => Promise<UploadedImage[]>;
   removeMedia: (assetId: string) => Promise<void>;
   dashboard: DashboardData;
   enquiryStats: SandboxEnquiryStats;
   mediaAssets: MediaAsset[];
+  saleVehicles: SaleVehicleOption[];
 }
 
 const SandboxContext = createContext<SandboxContextValue | null>(null);
@@ -124,7 +138,7 @@ export function SandboxProvider({ children }: { children: React.ReactNode }) {
       if (!active) return;
       loadedRef.current = true;
       setSession(readSandboxSession());
-      setData(stored ?? createSandboxSeed());
+      setData(stored ? ensureSandboxState(stored) : createSandboxSeed());
     })();
     return () => {
       active = false;
@@ -281,6 +295,48 @@ export function SandboxProvider({ children }: { children: React.ReactNode }) {
     [update],
   );
 
+  const recordSale = useCallback(
+    async (
+      _previous: SaleActionState,
+      formData: FormData,
+    ): Promise<SaleActionState> => {
+      const parsed = parseSaleForm(formData);
+      if (!parsed.ok) {
+        return {
+          status: "error",
+          message: parsed.message,
+          errors: parsed.errors,
+        };
+      }
+
+      try {
+        update((current) => saveSaleToState(current, parsed.input));
+        return {
+          status: "success",
+          message:
+            "Sale recorded in this browser. The vehicle is now marked as sold and the revenue is included in the reports.",
+        };
+      } catch (error) {
+        return {
+          status: "error",
+          message:
+            error instanceof Error
+              ? error.message
+              : "The sale could not be recorded.",
+        };
+      }
+    },
+    [update],
+  );
+
+  const removeSale = useCallback(
+    async (formData: FormData) => {
+      const id = String(formData.get("id") ?? "");
+      if (id) update((current) => deleteSaleFromState(current, id));
+    },
+    [update],
+  );
+
   const uploadVehicleImages = useCallback(
     (files: File[]) => prepareSandboxImages(files),
     [],
@@ -330,6 +386,7 @@ export function SandboxProvider({ children }: { children: React.ReactNode }) {
   const dashboard = selectDashboard(data);
   const enquiryStats = selectEnquiryStats(data.enquiries);
   const mediaAssets = selectMediaAssets(data);
+  const saleVehicles = buildSaleVehicleOptions(data.vehicles);
 
   const value: SandboxContextValue = {
     data,
@@ -346,12 +403,15 @@ export function SandboxProvider({ children }: { children: React.ReactNode }) {
     setVehicleAvailability,
     setEnquiryStatus,
     removeEnquiry,
+    recordSale,
+    removeSale,
     uploadVehicleImages,
     uploadMedia,
     removeMedia,
     dashboard,
     enquiryStats,
     mediaAssets,
+    saleVehicles,
   };
 
   return (

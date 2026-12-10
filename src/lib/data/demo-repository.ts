@@ -21,10 +21,13 @@ import type {
   InventoryResult,
   MediaAsset,
   Profile,
+  Sale,
+  SaleInput,
   Vehicle,
   VehicleInput,
   VehicleStatus,
 } from "@/lib/types";
+import { buildSaleVehicleOptions } from "@/lib/sales-report";
 import { slugify } from "@/lib/utils";
 
 const DEFAULT_PER_PAGE = 9;
@@ -644,6 +647,71 @@ export async function deleteEnquiry(id: string) {
     if (!enquiry) throw new Error("Enquiry not found");
     db.enquiries = db.enquiries.filter((item) => item.id !== id);
     return enquiry;
+  });
+}
+
+export async function getSales(): Promise<Sale[]> {
+  const db = await getDb();
+  return [...db.sales].sort((a, b) => b.soldAt.localeCompare(a.soldAt));
+}
+
+export async function getSaleVehicles() {
+  const db = await getDb();
+  return buildSaleVehicleOptions(db.vehicles);
+}
+
+export async function createSale(input: SaleInput): Promise<Sale> {
+  return mutateDb((db) => {
+    const vehicle = db.vehicles.find((item) => item.id === input.vehicleId);
+    if (!vehicle) throw new Error("Vehicle not found");
+
+    const now = new Date().toISOString();
+    const sale: Sale = {
+      id: `sale-${randomUUID()}`,
+      vehicleId: vehicle.id,
+      vehicle: {
+        id: vehicle.id,
+        make: vehicle.make,
+        model: vehicle.model,
+        year: vehicle.year,
+        stockReference: vehicle.stockReference,
+      },
+      customerName: input.customerName,
+      customerPhone: input.customerPhone,
+      customerEmail: input.customerEmail ?? null,
+      salePrice: input.salePrice,
+      amountPaid: input.amountPaid,
+      currency: vehicle.currency,
+      paymentMethod: input.paymentMethod,
+      soldAt: new Date(input.soldAt).toISOString(),
+      notes: input.notes ?? "",
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    db.sales.unshift(sale);
+    vehicle.availability = "sold";
+    vehicle.updatedAt = now;
+    return sale;
+  });
+}
+
+export async function deleteSale(id: string) {
+  return mutateDb((db) => {
+    const sale = db.sales.find((item) => item.id === id);
+    if (!sale) throw new Error("Sale not found");
+
+    db.sales = db.sales.filter((item) => item.id !== id);
+
+    // Removing a mistaken ledger entry puts the vehicle back on the floor.
+    if (sale.vehicleId) {
+      const vehicle = db.vehicles.find((item) => item.id === sale.vehicleId);
+      if (vehicle && vehicle.availability === "sold") {
+        vehicle.availability = "available";
+        vehicle.updatedAt = new Date().toISOString();
+      }
+    }
+    return sale;
   });
 }
 

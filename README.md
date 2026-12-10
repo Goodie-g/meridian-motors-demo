@@ -6,7 +6,8 @@ A premium vehicle dealership website and inventory administration dashboard for 
 
 - Public home, inventory, vehicle detail, about, services, contact, privacy, and terms pages.
 - Responsive inventory search, filters, sorting, vehicle galleries, WhatsApp links, and enquiry forms.
-- Protected dealer dashboard for inventory, enquiries, image uploads, and showroom settings.
+- Protected dealer dashboard for inventory, sales reports, enquiries, image uploads, and showroom settings.
+- Sales ledger with revenue, collections, outstanding balances, payment mix, six-month trend, and CSV export.
 - Supabase PostgreSQL, Auth, and Storage integration with row-level security.
 - Local JSON demo repository when Supabase environment variables are not configured.
 - Hosted admin sandbox that saves edits in the visitor's browser only.
@@ -31,7 +32,7 @@ Demo dealer account:
 
 You can change these values in `.env.local` with `DEMO_ADMIN_EMAIL` and `DEMO_ADMIN_PASSWORD`. The first run creates the demo database; later runs preserve changes made in the admin dashboard. To reset it, stop the server and remove `data/demo-db.json` manually.
 
-To run an editable demo locally while keeping Supabase configured in `.env.local`, stop any running Next.js dev server and use `npm run dev:demo`. It binds only to `127.0.0.1`; vehicle, enquiry, settings, and upload changes are stored in this computer's local demo files and never sync to Supabase or the hosted site. Use this mode to demonstrate admin editing safely.
+To run an editable demo locally while keeping Supabase configured in `.env.local`, stop any running Next.js dev server and use `npm run dev:demo`. It binds only to `127.0.0.1`; vehicle, sale, enquiry, settings, and upload changes are stored in this computer's local demo files and never sync to Supabase or the hosted site. Use this mode to demonstrate admin editing safely.
 
 The local JSON repository is intended for evaluation and development, not as the backing store for a serverless or multi-instance production deployment.
 
@@ -40,7 +41,8 @@ The local JSON repository is intended for evaluation and development, not as the
 When Supabase is configured, `/admin` does not read or write Supabase. Instead it opens a device-local sandbox so visitors can explore the full dashboard safely:
 
 - Sign in at `/admin/login` with the demo credentials shown on the page, or press **Fill demo credentials**. The hosted preview uses the same public demo account as the local demo; it is not real authentication and grants no Supabase access.
-- The sandbox starts from the bundled seed catalog and is stored in the visitor's browser (IndexedDB, with a localStorage fallback). Vehicles, enquiries, settings, and uploads can all be edited; uploaded photographs are downscaled and kept as inline data URLs, never sent to the server.
+- The sandbox starts from the bundled seed catalog and is stored in the visitor's browser (IndexedDB, with a localStorage fallback). Vehicles, sales, enquiries, settings, and uploads can all be edited; uploaded photographs are downscaled and kept as inline data URLs, never sent to the server.
+- The **Reports** page summarises revenue, cash collected, outstanding balances, payment methods, top marques, and a six-month trend. Recording a sale marks the vehicle as sold and updates the ledger; the ledger can be exported as CSV.
 - The banner inside the dashboard explains that changes are local, and **Reset demo data** restores the bundled seed at any time.
 - Password changes are disabled in the sandbox. Because everything stays in the browser, the public website, Supabase records, storage, and other visitors are never affected.
 

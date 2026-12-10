@@ -11,6 +11,7 @@ import type {
   DealershipSettings,
   EnquiryStatus,
   InventoryFilters,
+  SaleInput,
   VehicleInput,
   VehicleStatus,
 } from "@/lib/types";
@@ -57,6 +58,10 @@ export const getEnquiryStats = () => active().getEnquiryStats();
 export const updateEnquiryStatus = (id: string, status: EnquiryStatus) =>
   active().updateEnquiryStatus(id, status);
 export const deleteEnquiry = (id: string) => active().deleteEnquiry(id);
+export const getSales = () => demo.getSales();
+export const getSaleVehicles = () => demo.getSaleVehicles();
+export const createSale = (input: SaleInput) => demo.createSale(input);
+export const deleteSale = (id: string) => demo.deleteSale(id);
 export const getMediaAssets = () => active().getMediaAssets();
 export const deleteMediaAsset = (id: string) => active().deleteMediaAsset(id);
 export const updateDealershipSettings = (

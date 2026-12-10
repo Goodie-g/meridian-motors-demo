@@ -10,10 +10,11 @@ import {
   seedEnquiries,
   seedMeta,
   seedProfile,
+  seedSales,
   seedSettings,
   seedVehicles,
 } from "@/lib/seed";
-import type { Enquiry, Profile, Vehicle } from "@/lib/types";
+import type { Enquiry, Profile, Sale, Vehicle } from "@/lib/types";
 
 export interface DemoProfile extends Profile {
   passwordHash: string;
@@ -31,6 +32,7 @@ export interface DemoDb {
   version: number;
   vehicles: Vehicle[];
   enquiries: Enquiry[];
+  sales: Sale[];
   settings: typeof seedSettings;
   profiles: DemoProfile[];
   media: DemoMediaRecord[];
@@ -48,6 +50,7 @@ function freshDatabase(): DemoDb {
     version: 1,
     vehicles: structuredClone(seedVehicles),
     enquiries: structuredClone(seedEnquiries),
+    sales: structuredClone(seedSales),
     settings: structuredClone(seedSettings),
     profiles: [
       {
@@ -144,6 +147,11 @@ async function readDatabase(): Promise<DemoDb> {
     const parsed = JSON.parse(raw) as DemoDb;
     if (!parsed.vehicles || !parsed.settings || !parsed.profiles) {
       throw new Error("Incomplete demo database");
+    }
+    // Databases created before the sales ledger existed gain the seeded
+    // history without discarding any showroom edits.
+    if (!Array.isArray(parsed.sales)) {
+      parsed.sales = structuredClone(seedSales);
     }
     return parsed;
   } catch (error) {

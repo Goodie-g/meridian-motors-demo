@@ -1,5 +1,6 @@
 import {
   seedEnquiries,
+  seedSales,
   seedSettings,
   seedVehicles,
 } from "@/lib/seed";
@@ -16,9 +17,23 @@ export function createSandboxSeed(): SandboxState {
       version: 1,
       vehicles: seedVehicles,
       enquiries: seedEnquiries,
+      sales: seedSales,
       settings: seedSettings,
       media: [],
       updatedAt: new Date().toISOString(),
     }),
   ) as SandboxState;
+}
+
+/**
+ * Visitors who opened the sandbox before the sales ledger shipped have a
+ * stored state without `sales`. Add the seeded history without discarding
+ * anything they already changed.
+ */
+export function ensureSandboxState(state: SandboxState): SandboxState {
+  if (Array.isArray(state.sales)) return state;
+  return {
+    ...state,
+    sales: JSON.parse(JSON.stringify(seedSales)),
+  };
 }

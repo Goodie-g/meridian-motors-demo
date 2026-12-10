@@ -4,6 +4,8 @@ import type {
   Availability,
   DealershipSettings,
   EnquiryStatus,
+  Sale,
+  SaleInput,
   Vehicle,
   VehicleImage,
   VehicleInput,
@@ -11,6 +13,7 @@ import type {
 } from "@/lib/types";
 import {
   passwordChangeSchema,
+  saleSchema,
   settingsSchema,
   vehicleSchema,
 } from "@/lib/validation";
@@ -260,6 +263,72 @@ export function deleteEnquiryFromState(
   };
 }
 
+export function saveSaleToState(
+  state: SandboxState,
+  input: SaleInput,
+): SandboxState {
+  const vehicle = state.vehicles.find((item) => item.id === input.vehicleId);
+  if (!vehicle) throw new Error("Choose a vehicle that is still in stock.");
+
+  const now = new Date().toISOString();
+  const sale: Sale = {
+    id: newId("sale"),
+    vehicleId: vehicle.id,
+    vehicle: {
+      id: vehicle.id,
+      make: vehicle.make,
+      model: vehicle.model,
+      year: vehicle.year,
+      stockReference: vehicle.stockReference,
+    },
+    customerName: input.customerName,
+    customerPhone: input.customerPhone,
+    customerEmail: input.customerEmail ?? null,
+    salePrice: input.salePrice,
+    amountPaid: input.amountPaid,
+    currency: vehicle.currency,
+    paymentMethod: input.paymentMethod,
+    soldAt: new Date(input.soldAt).toISOString(),
+    notes: input.notes ?? "",
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  return {
+    ...state,
+    sales: [sale, ...state.sales],
+    vehicles: state.vehicles.map((item) =>
+      item.id === vehicle.id
+        ? { ...item, availability: "sold", updatedAt: now }
+        : item,
+    ),
+    updatedAt: now,
+  };
+}
+
+export function deleteSaleFromState(
+  state: SandboxState,
+  id: string,
+): SandboxState {
+  const sale = state.sales.find((item) => item.id === id);
+  if (!sale) throw new Error("Sale not found");
+
+  const now = new Date().toISOString();
+  return {
+    ...state,
+    sales: state.sales.filter((item) => item.id !== id),
+    vehicles:
+      sale.vehicleId === null
+        ? state.vehicles
+        : state.vehicles.map((vehicle) =>
+            vehicle.id === sale.vehicleId && vehicle.availability === "sold"
+              ? { ...vehicle, availability: "available", updatedAt: now }
+              : vehicle,
+          ),
+    updatedAt: now,
+  };
+}
+
 export function saveSettingsToState(
   state: SandboxState,
   input: Partial<DealershipSettings>,
@@ -448,6 +517,34 @@ export function parseSettingsForm(formData: FormData): SettingsParseResult {
       services: jsonField(formData, "services", []),
     },
   };
+}
+
+export type SaleParseResult =
+  | { ok: true; input: SaleInput }
+  | { ok: false; message: string; errors?: Record<string, string[]> };
+
+export function parseSaleForm(formData: FormData): SaleParseResult {
+  const parsed = saleSchema.safeParse({
+    vehicleId: formData.get("vehicleId"),
+    customerName: formData.get("customerName"),
+    customerPhone: formData.get("customerPhone"),
+    customerEmail: formData.get("customerEmail") ?? "",
+    salePrice: formData.get("salePrice"),
+    amountPaid: formData.get("amountPaid"),
+    paymentMethod: formData.get("paymentMethod"),
+    soldAt: formData.get("soldAt"),
+    notes: formData.get("notes") ?? "",
+  });
+
+  if (!parsed.success) {
+    return {
+      ok: false,
+      message: "Please check the highlighted fields before recording the sale.",
+      errors: parsed.error.flatten().fieldErrors as Record<string, string[]>,
+    };
+  }
+
+  return { ok: true, input: parsed.data };
 }
 
 /**

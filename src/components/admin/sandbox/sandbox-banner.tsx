@@ -78,9 +78,9 @@ export function SandboxBanner() {
           <DialogHeader>
             <DialogTitle>Restore the demonstration data?</DialogTitle>
             <DialogDescription>
-              This replaces every vehicle, enquiry, media upload and setting in
-              this browser with the original demo collection. It does not touch
-              the public site or any other device.
+              This replaces every vehicle, enquiry, media upload, sale and
+              setting in this browser with the original demo collection. It
+              does not touch the public site or any other device.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

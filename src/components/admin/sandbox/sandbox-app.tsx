@@ -8,6 +8,7 @@ import { AdminShell } from "@/components/admin/admin-shell";
 import { DashboardSection } from "@/components/admin/sandbox/dashboard-section";
 import { EnquiriesSection } from "@/components/admin/sandbox/enquiries-section";
 import { MediaSection } from "@/components/admin/sandbox/media-section";
+import { ReportsSection } from "@/components/admin/sandbox/reports-section";
 import { SandboxBanner } from "@/components/admin/sandbox/sandbox-banner";
 import { SettingsSection } from "@/components/admin/sandbox/settings-section";
 import { VehicleEditSection } from "@/components/admin/sandbox/vehicle-edit-section";
@@ -42,6 +43,7 @@ function Section({ pathname }: { pathname: string }) {
 
   if (pathname.startsWith("/admin/vehicles")) return <VehiclesSection />;
   if (pathname.startsWith("/admin/enquiries")) return <EnquiriesSection />;
+  if (pathname.startsWith("/admin/reports")) return <ReportsSection />;
   if (pathname.startsWith("/admin/media")) return <MediaSection />;
   if (pathname.startsWith("/admin/settings")) return <SettingsSection />;
   return <DashboardSection />;

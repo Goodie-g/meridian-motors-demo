@@ -94,6 +94,49 @@ export interface Enquiry {
   updatedAt: string;
 }
 
+export type PaymentMethod =
+  | "cash"
+  | "bank-transfer"
+  | "mobile-money"
+  | "financing";
+
+export interface SaleVehicleSummary {
+  id: string | null;
+  make: string;
+  model: string;
+  year: number;
+  stockReference: string | null;
+}
+
+export interface Sale {
+  id: string;
+  vehicleId: string | null;
+  vehicle: SaleVehicleSummary | null;
+  customerName: string;
+  customerPhone: string;
+  customerEmail: string | null;
+  salePrice: number;
+  amountPaid: number;
+  currency: string;
+  paymentMethod: PaymentMethod;
+  soldAt: string;
+  notes: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SaleInput {
+  vehicleId: string;
+  customerName: string;
+  customerPhone: string;
+  customerEmail?: string;
+  salePrice: number;
+  amountPaid: number;
+  paymentMethod: PaymentMethod;
+  soldAt: string;
+  notes?: string;
+}
+
 export interface BusinessHour {
   days: string;
   hours: string;

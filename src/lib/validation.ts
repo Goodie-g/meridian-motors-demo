@@ -125,6 +125,54 @@ export const vehicleSchema = z.object({
   slug: z.string().trim().max(120).optional(),
 });
 
+export const saleSchema = z
+  .object({
+    vehicleId: z.string().trim().min(1, "Choose a vehicle."),
+    customerName: z
+      .string()
+      .trim()
+      .min(2, "Enter the customer's name.")
+      .max(80, "That name is a little too long."),
+    customerPhone: z
+      .string()
+      .trim()
+      .regex(phonePattern, "Enter a phone number for the customer."),
+    customerEmail: z
+      .union([
+        z.literal(""),
+        z.string().trim().email("Enter a valid email address."),
+      ])
+      .optional()
+      .transform((value) => value || undefined),
+    salePrice: z.coerce
+      .number()
+      .int("Use a whole amount.")
+      .min(1, "Enter the agreed sale price."),
+    amountPaid: z.coerce
+      .number()
+      .int("Use a whole amount.")
+      .min(0, "Amount paid cannot be negative."),
+    paymentMethod: z.enum([
+      "cash",
+      "bank-transfer",
+      "mobile-money",
+      "financing",
+    ]),
+    soldAt: z
+      .string()
+      .trim()
+      .min(1, "Choose the sale date.")
+      .refine(
+        (value) => !Number.isNaN(Date.parse(value)),
+        "Choose a valid sale date.",
+      ),
+    notes: z.string().trim().max(1000).default(""),
+  })
+  .refine((data) => data.amountPaid <= data.salePrice, {
+    message: "Amount paid cannot exceed the sale price.",
+    path: ["amountPaid"],
+  });
+
 export const settingsSchema = z.object({
   dealershipName: z.string().trim().min(1).max(80),
   tagline: z.string().trim().max(120),

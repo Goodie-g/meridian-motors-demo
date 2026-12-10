@@ -1,4 +1,9 @@
-import type { DealershipSettings, Enquiry, Vehicle } from "@/lib/types";
+import type {
+  DealershipSettings,
+  Enquiry,
+  Sale,
+  Vehicle,
+} from "@/lib/types";
 
 /**
  * The hosted demo keeps its editable copy of the showroom entirely in the
@@ -16,6 +21,7 @@ export interface SandboxState {
   version: 1;
   vehicles: Vehicle[];
   enquiries: Enquiry[];
+  sales: Sale[];
   settings: DealershipSettings;
   media: SandboxMedia[];
   updatedAt: string;

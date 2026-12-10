@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   ArrowUpRight,
   CarFront,
+  ChartColumn,
   ExternalLink,
   Images,
   Inbox,
@@ -28,6 +29,7 @@ import { cn, getInitials } from "@/lib/utils";
 
 const links = [
   { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/admin/reports", label: "Reports", icon: ChartColumn },
   { href: "/admin/vehicles", label: "Vehicles", icon: CarFront },
   { href: "/admin/enquiries", label: "Enquiries", icon: Inbox },
   { href: "/admin/media", label: "Media", icon: Images },
