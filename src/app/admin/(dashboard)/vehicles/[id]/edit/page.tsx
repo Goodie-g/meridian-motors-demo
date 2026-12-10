@@ -10,6 +10,7 @@ import {
   getAdminVehicleById,
   getDealershipSettings,
 } from "@/lib/data/repository";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 export const metadata: Metadata = { title: "Edit vehicle" };
 
@@ -18,6 +19,7 @@ export default async function EditVehiclePage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  if (isSupabaseConfigured()) return null;
   const { id } = await params;
   const [vehicle, settings] = await Promise.all([
     getAdminVehicleById(id),

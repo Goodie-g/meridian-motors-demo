@@ -39,6 +39,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import type { Availability, VehicleStatus } from "@/lib/types";
 
+export interface VehicleRowHandlers {
+  togglePublished?: (data: FormData) => Promise<void>;
+  toggleFeatured?: (data: FormData) => Promise<void>;
+  deleteVehicle?: (data: FormData) => Promise<void>;
+}
+
 export function VehicleRowActions({
   id,
   slug,
@@ -47,6 +53,7 @@ export function VehicleRowActions({
   status,
   availability,
   isFeatured,
+  actions,
 }: {
   id: string;
   slug: string;
@@ -55,10 +62,15 @@ export function VehicleRowActions({
   status: VehicleStatus;
   availability: Availability;
   isFeatured: boolean;
+  actions?: VehicleRowHandlers;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [confirmOpen, setConfirmOpen] = useState(false);
+
+  const publishAction = actions?.togglePublished ?? adminTogglePublishedAction;
+  const featureAction = actions?.toggleFeatured ?? adminToggleFeaturedAction;
+  const deleteAction = actions?.deleteVehicle ?? adminDeleteVehicleAction;
 
   const run = (action: (data: FormData) => Promise<void>, data: FormData, message: string) => {
     startTransition(async () => {
@@ -77,7 +89,7 @@ export function VehicleRowActions({
     data.set("id", id);
     data.set("status", status === "published" ? "draft" : "published");
     run(
-      adminTogglePublishedAction,
+      publishAction,
       data,
       status === "published" ? "Vehicle unpublished." : "Vehicle published.",
     );
@@ -88,7 +100,7 @@ export function VehicleRowActions({
     data.set("id", id);
     data.set("featured", String(!isFeatured));
     run(
-      adminToggleFeaturedAction,
+      featureAction,
       data,
       isFeatured ? "Removed from featured." : "Added to featured.",
     );
@@ -171,7 +183,7 @@ export function VehicleRowActions({
             >
               Keep vehicle
             </Button>
-            <form action={adminDeleteVehicleAction}>
+            <form action={deleteAction}>
               <input type="hidden" name="id" value={id} />
               <Button type="submit" variant="danger" className="w-full">
                 <Trash2 className="size-4" />

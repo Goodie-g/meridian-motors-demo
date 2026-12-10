@@ -21,41 +21,50 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-export function MediaUploader() {
+export function MediaUploader({
+  upload: customUpload,
+}: {
+  upload?: (files: File[]) => Promise<{ url: string; storagePath: string; altText: string }[]>;
+} = {}) {
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
 
-  const upload = async (files: FileList | null) => {
+  const handleUpload = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
     setUploading(true);
     let succeeded = 0;
     try {
-      for (const file of Array.from(files)) {
-        const body = new FormData();
-        body.append("file", file);
-        body.append("altText", file.name.replace(/[-_]/g, " "));
-        const response = await fetch("/api/uploads", {
-          method: "POST",
-          body,
-        });
-        if (!response.ok) {
-          const payload = (await response.json().catch(() => null)) as
-            | { error?: string }
-            | null;
-          throw new Error(payload?.error ?? "Upload failed.");
+      if (customUpload) {
+        const prepared = await customUpload(Array.from(files));
+        succeeded = prepared.length;
+      } else {
+        for (const file of Array.from(files)) {
+          const body = new FormData();
+          body.append("file", file);
+          body.append("altText", file.name.replace(/[-_]/g, " "));
+          const response = await fetch("/api/uploads", {
+            method: "POST",
+            body,
+          });
+          if (!response.ok) {
+            const payload = (await response.json().catch(() => null)) as
+              | { error?: string }
+              | null;
+            throw new Error(payload?.error ?? "Upload failed.");
+          }
+          succeeded += 1;
         }
-        succeeded += 1;
       }
       toast.success(
         `${succeeded} image${succeeded === 1 ? "" : "s"} added to the library.`,
       );
-      router.refresh();
+      if (!customUpload) router.refresh();
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "The upload failed.",
       );
-      if (succeeded > 0) router.refresh();
+      if (!customUpload && succeeded > 0) router.refresh();
     } finally {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = "";
@@ -70,7 +79,7 @@ export function MediaUploader() {
         accept="image/jpeg,image/png,image/webp,image/avif"
         multiple
         className="sr-only"
-        onChange={(event) => void upload(event.target.files)}
+        onChange={(event) => void handleUpload(event.target.files)}
       />
       <Button
         type="button"
@@ -98,10 +107,12 @@ export function DeleteMediaButton({
   id,
   altText,
   usedBy,
+  onDelete,
 }: {
   id: string;
   altText: string;
   usedBy: number;
+  onDelete?: () => Promise<void>;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -146,13 +157,17 @@ export function DeleteMediaButton({
               disabled={pending}
               onClick={() =>
                 startTransition(async () => {
-                  const data = new FormData();
-                  data.set("id", id);
                   try {
-                    await adminDeleteMediaAction(data);
+                    if (onDelete) {
+                      await onDelete();
+                    } else {
+                      const data = new FormData();
+                      data.set("id", id);
+                      await adminDeleteMediaAction(data);
+                    }
                     toast.success("Image deleted.");
                     setOpen(false);
-                    router.refresh();
+                    if (!onDelete) router.refresh();
                   } catch (error) {
                     toast.error(
                       error instanceof Error

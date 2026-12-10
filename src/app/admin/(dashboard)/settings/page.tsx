@@ -7,11 +7,13 @@ import { SettingsForm } from "@/components/admin/settings-form";
 import { Button } from "@/components/ui/button";
 import { requireAdmin } from "@/lib/auth/session";
 import { getDealershipSettings } from "@/lib/data/repository";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 export const metadata: Metadata = { title: "Settings" };
 export const dynamic = "force-dynamic";
 
 export default async function AdminSettingsPage() {
+  if (isSupabaseConfigured()) return null;
   const [settings, admin] = await Promise.all([
     getDealershipSettings(),
     requireAdmin(),

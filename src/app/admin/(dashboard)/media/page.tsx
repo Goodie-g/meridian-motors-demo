@@ -10,6 +10,7 @@ import {
 } from "@/components/admin/media-tools";
 import { AdminPageHeader } from "@/components/admin/page-header";
 import { getMediaAssets } from "@/lib/data/repository";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { firstValue, type RawSearchParams } from "@/lib/search-params";
 import { formatDate } from "@/lib/utils";
 
@@ -21,6 +22,7 @@ export default async function AdminMediaPage({
 }: {
   searchParams: Promise<RawSearchParams>;
 }) {
+  if (isSupabaseConfigured()) return null;
   const assets = await getMediaAssets();
   const raw = await searchParams;
   const deleted = firstValue(raw.deleted);

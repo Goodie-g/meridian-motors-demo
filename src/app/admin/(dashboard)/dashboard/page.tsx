@@ -17,6 +17,7 @@ import { AvailabilityBadge } from "@/components/availability-badge";
 import { Button } from "@/components/ui/button";
 import { requireAdmin } from "@/lib/auth/session";
 import { getDashboardData } from "@/lib/data/repository";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 import {
   cn,
   formatPriceShort,
@@ -27,6 +28,7 @@ export const metadata: Metadata = { title: "Dashboard" };
 export const dynamic = "force-dynamic";
 
 export default async function AdminDashboardPage() {
+  if (isSupabaseConfigured()) return null;
   const [admin, data] = await Promise.all([requireAdmin(), getDashboardData()]);
 
   const firstName = admin.name.split(" ")[0];

@@ -1,29 +1,76 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
+import {
+  useActionState,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { useRouter } from "next/navigation";
 import { Eye, EyeOff, Loader2, Lock, Mail, Wand2 } from "lucide-react";
 
 import { loginAction, type LoginState } from "@/app/actions/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  authenticateDemoAccount,
+  readSandboxSession,
+} from "@/lib/sandbox/auth";
 
 const initialState: LoginState = { status: "idle", message: "" };
 
 export function LoginForm({
   demoEmail,
   demoPassword,
+  mode = "server",
 }: {
   demoEmail?: string;
   demoPassword?: string;
+  mode?: "server" | "sandbox";
 }) {
+  const router = useRouter();
+
+  /**
+   * The hosted preview has no server-side admin session. This action checks the
+   * public demo credentials in the browser and then unlocks the device-local
+   * sandbox. It never contacts Supabase and cannot change shared data.
+   */
+  const sandboxSignIn = useCallback(
+    async (
+      _previous: LoginState,
+      formData: FormData,
+    ): Promise<LoginState> => {
+      const email = String(formData.get("email") ?? "");
+      const password = String(formData.get("password") ?? "");
+      const result = authenticateDemoAccount(email, password);
+
+      if (!result.ok) {
+        return { status: "error", message: result.message, email };
+      }
+
+      router.push("/admin/dashboard");
+      return { status: "idle", message: "" };
+    },
+    [router],
+  );
+
   const [state, formAction, pending] = useActionState(
-    loginAction,
+    mode === "sandbox" ? sandboxSignIn : loginAction,
     initialState,
   );
   const [showPassword, setShowPassword] = useState(false);
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
+
+  // The sandbox session lives in localStorage, so the server render cannot see
+  // it. Send already-signed-in visitors straight to the dashboard.
+  useEffect(() => {
+    if (mode === "sandbox" && readSandboxSession()) {
+      router.replace("/admin/dashboard");
+    }
+  }, [mode, router]);
 
   return (
     <form action={formAction} className="space-y-5" noValidate>

@@ -35,9 +35,14 @@ import {
   TRANSMISSIONS,
 } from "@/lib/constants";
 import type { FeatureCategory, Vehicle } from "@/lib/types";
+import type { UploadedImage } from "@/lib/sandbox/types";
 import { cn } from "@/lib/utils";
 
 const initialState: VehicleActionState = { status: "idle", message: "" };
+
+function isInlineImage(url: string) {
+  return url.startsWith("data:") || url.startsWith("blob:");
+}
 
 type ImageDraft = {
   url: string;
@@ -139,12 +144,16 @@ function SelectField({
 export function VehicleForm({
   vehicle,
   currency,
+  action,
+  upload,
 }: {
   vehicle?: Vehicle;
   currency: string;
+  action?: typeof saveVehicleAction;
+  upload?: (files: File[]) => Promise<UploadedImage[]>;
 }) {
   const [state, formAction, pending] = useActionState(
-    saveVehicleAction,
+    action ?? saveVehicleAction,
     initialState,
   );
   const formRef = useRef<HTMLFormElement>(null);
@@ -202,7 +211,35 @@ export function VehicleForm({
     setUploading(true);
 
     try {
-      for (const file of Array.from(files)) {
+      const selected = Array.from(files);
+      const remaining = 12 - images.length;
+
+      if (remaining <= 0) {
+        setUploadMessage("Galleries are limited to 12 photographs.");
+        return;
+      }
+
+      if (upload) {
+        const prepared = await upload(selected.slice(0, remaining));
+        if (selected.length > remaining) {
+          setUploadMessage(
+            "Galleries are limited to 12 photographs — extra files were skipped.",
+          );
+        }
+        setImages((current) => [
+          ...current,
+          ...prepared.map((item, index) => ({
+            url: item.url,
+            storagePath: item.storagePath,
+            altText:
+              item.altText || `Photograph ${current.length + index + 1}`,
+            isPrimary: current.length === 0 && index === 0,
+          })),
+        ]);
+        return;
+      }
+
+      for (const file of selected) {
         if (images.length >= 12) {
           setUploadMessage("Galleries are limited to 12 photographs.");
           break;
@@ -608,13 +645,22 @@ export function VehicleForm({
                     className="overflow-hidden rounded-xl border border-line bg-paper"
                   >
                     <div className="relative aspect-[4/3] bg-sand">
-                      <Image
-                        src={image.url}
-                        alt={image.altText}
-                        fill
-                        sizes="(max-width: 640px) 100vw, 320px"
-                        className="object-cover"
-                      />
+                      {isInlineImage(image.url) ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={image.url}
+                          alt={image.altText}
+                          className="absolute inset-0 h-full w-full object-cover"
+                        />
+                      ) : (
+                        <Image
+                          src={image.url}
+                          alt={image.altText}
+                          fill
+                          sizes="(max-width: 640px) 100vw, 320px"
+                          className="object-cover"
+                        />
+                      )}
                       {index === 0 && (
                         <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-ink/85 px-2 py-1 text-[0.55rem] font-semibold uppercase tracking-[0.1em] text-paper">
                           <Star className="size-2.5 fill-current" />

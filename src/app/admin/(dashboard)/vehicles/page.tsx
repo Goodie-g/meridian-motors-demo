@@ -17,6 +17,7 @@ import { VehicleRowActions } from "@/components/admin/vehicle-row-actions";
 import { AvailabilityBadge } from "@/components/availability-badge";
 import { Button } from "@/components/ui/button";
 import { getAdminVehicles } from "@/lib/data/repository";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 import {
   buildHref,
   firstValue,
@@ -38,6 +39,7 @@ export default async function AdminVehiclesPage({
 }: {
   searchParams: Promise<RawSearchParams>;
 }) {
+  if (isSupabaseConfigured()) return null;
   const raw = await searchParams;
   const query = flattenSearchParams(raw);
   const filters = parseAdminVehicleFilters(query);

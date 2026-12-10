@@ -39,11 +39,13 @@ function NavContent({
   admin,
   newEnquiries,
   onNavigate,
+  onLogout,
 }: {
   pathname: string;
   admin: { name: string; email: string; role: string };
   newEnquiries: number;
   onNavigate?: () => void;
+  onLogout?: () => void;
 }) {
   return (
     <div className="flex h-full flex-col bg-ink text-paper">
@@ -119,15 +121,26 @@ function NavContent({
               {admin.role === "admin" ? "Administrator" : admin.role}
             </p>
           </div>
-          <form action={logoutAction}>
+          {onLogout ? (
             <button
-              type="submit"
+              type="button"
+              onClick={onLogout}
               aria-label="Sign out"
               className="flex size-8 items-center justify-center rounded-md text-paper/45 transition-colors hover:bg-paper/10 hover:text-paper"
             >
               <LogOut className="size-4" />
             </button>
-          </form>
+          ) : (
+            <form action={logoutAction}>
+              <button
+                type="submit"
+                aria-label="Sign out"
+                className="flex size-8 items-center justify-center rounded-md text-paper/45 transition-colors hover:bg-paper/10 hover:text-paper"
+              >
+                <LogOut className="size-4" />
+              </button>
+            </form>
+          )}
         </div>
       </div>
     </div>
@@ -138,10 +151,12 @@ export function AdminShell({
   admin,
   newEnquiries,
   children,
+  onLogout,
 }: {
   admin: { name: string; email: string; role: string };
   newEnquiries: number;
   children: React.ReactNode;
+  onLogout?: () => void;
 }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -153,6 +168,7 @@ export function AdminShell({
           pathname={pathname}
           admin={admin}
           newEnquiries={newEnquiries}
+          onLogout={onLogout}
         />
       </aside>
 
@@ -183,6 +199,7 @@ export function AdminShell({
                   admin={admin}
                   newEnquiries={newEnquiries}
                   onNavigate={() => setMobileOpen(false)}
+                  onLogout={onLogout}
                 />
               </SheetContent>
             </Sheet>

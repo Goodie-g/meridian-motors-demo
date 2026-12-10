@@ -18,6 +18,7 @@ import {
 import { AdminPageHeader } from "@/components/admin/page-header";
 import { Button } from "@/components/ui/button";
 import { getEnquiries, getEnquiryStats } from "@/lib/data/repository";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 import {
   buildHref,
   firstValue,
@@ -43,6 +44,7 @@ export default async function AdminEnquiriesPage({
 }: {
   searchParams: Promise<RawSearchParams>;
 }) {
+  if (isSupabaseConfigured()) return null;
   const raw = await searchParams;
   const query = flattenSearchParams(raw);
   const filters = parseAdminEnquiryFilters(query);

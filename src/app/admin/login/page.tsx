@@ -16,9 +16,9 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminLoginPage() {
-  const session = await getAdminSession();
+  const sandboxMode = isSupabaseConfigured();
+  const session = sandboxMode ? null : await getAdminSession();
   if (session) redirect("/admin/dashboard");
-  const demoMode = !isSupabaseConfigured();
 
   return (
     <div className="grid min-h-screen bg-ivory lg:grid-cols-[1.05fr_0.95fr]">
@@ -76,12 +76,13 @@ export default async function AdminLoginPage() {
 
             <div className="mt-7">
               <LoginForm
-                demoEmail={demoMode ? DEMO_ADMIN.email : undefined}
-                demoPassword={demoMode ? DEMO_ADMIN.password : undefined}
+                mode={sandboxMode ? "sandbox" : "server"}
+                demoEmail={DEMO_ADMIN.email}
+                demoPassword={DEMO_ADMIN.password}
               />
             </div>
 
-            {demoMode && <div className="mt-6 rounded-xl border border-line bg-paper p-4">
+            <div className="mt-6 rounded-xl border border-line bg-paper p-4">
               <div className="flex items-center gap-2 text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-ink">
                 <KeyRound className="size-3.5 text-ember" />
                 Demo credentials
@@ -97,17 +98,11 @@ export default async function AdminLoginPage() {
                 </p>
               </div>
               <p className="mt-2.5 text-[0.65rem] leading-relaxed text-ink-muted">
-                For demonstration only. Configure{" "}
-                <code className="rounded bg-sand px-1 py-0.5">
-                  DEMO_ADMIN_EMAIL
-                </code>{" "}
-                and{" "}
-                <code className="rounded bg-sand px-1 py-0.5">
-                  DEMO_ADMIN_PASSWORD
-                </code>{" "}
-                for a different local account.
+                {sandboxMode
+                  ? "Hosted preview: these credentials unlock a browser-only sandbox. Every edit stays on this device and never reaches the public site or Supabase."
+                  : "For demonstration only. Configure DEMO_ADMIN_EMAIL and DEMO_ADMIN_PASSWORD for a different local account."}
               </p>
-            </div>}
+            </div>
           </div>
         </div>
       </div>

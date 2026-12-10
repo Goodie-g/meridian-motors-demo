@@ -23,12 +23,15 @@ import type { EnquiryStatus } from "@/lib/types";
 export function EnquiryStatusSelect({
   id,
   status,
+  onChange,
 }: {
   id: string;
   status: EnquiryStatus;
+  onChange?: (data: FormData) => Promise<void>;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const statusAction = onChange ?? adminSetEnquiryStatusAction;
 
   const update = (next: EnquiryStatus) => {
     const data = new FormData();
@@ -36,7 +39,7 @@ export function EnquiryStatusSelect({
     data.set("status", next);
     startTransition(async () => {
       try {
-        await adminSetEnquiryStatusAction(data);
+        await statusAction(data);
         toast.success(`Marked as ${next.replace("-", " ")}.`);
         router.refresh();
       } catch {
@@ -78,13 +81,16 @@ export function EnquiryStatusSelect({
 export function DeleteEnquiryButton({
   id,
   name,
+  onDelete,
 }: {
   id: string;
   name: string;
+  onDelete?: (data: FormData) => Promise<void>;
 }) {
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
   const router = useRouter();
+  const deleteAction = onDelete ?? adminDeleteEnquiryAction;
 
   return (
     <>
@@ -117,7 +123,7 @@ export function DeleteEnquiryButton({
                   const data = new FormData();
                   data.set("id", id);
                   try {
-                    await adminDeleteEnquiryAction(data);
+                    await deleteAction(data);
                     toast.success("Enquiry deleted.");
                     setOpen(false);
                     router.refresh();

@@ -107,16 +107,22 @@ function Feedback({ state }: { state: SettingsActionState }) {
 export function SettingsForm({
   settings,
   adminEmail,
+  saveAction,
+  passwordAction,
+  previewMode = false,
 }: {
   settings: DealershipSettings;
   adminEmail: string;
+  saveAction?: typeof saveSettingsAction;
+  passwordAction?: typeof changePasswordAction;
+  previewMode?: boolean;
 }) {
   const [state, formAction, pending] = useActionState(
-    saveSettingsAction,
+    saveAction ?? saveSettingsAction,
     initialState,
   );
-  const [passwordState, passwordAction, passwordPending] = useActionState(
-    changePasswordAction,
+  const [passwordState, passwordFormAction, passwordPending] = useActionState(
+    passwordAction ?? changePasswordAction,
     initialState,
   );
   const passwordFormRef = useRef<HTMLFormElement>(null);
@@ -501,7 +507,9 @@ export function SettingsForm({
                 )}
               </Button>
               <p className="mt-2.5 text-center text-[0.65rem] leading-relaxed text-ink-muted">
-                Changes are visible across the site immediately.
+                {previewMode
+                  ? "Saved in this browser only. The public website is unchanged."
+                  : "Changes are visible across the site immediately."}
               </p>
             </div>
           </aside>
@@ -510,7 +518,7 @@ export function SettingsForm({
 
       <form
         ref={passwordFormRef}
-        action={passwordAction}
+        action={passwordFormAction}
         className="admin-panel p-5 md:p-6"
       >
         <div className="flex items-center gap-2 border-b border-line pb-3">
@@ -520,6 +528,12 @@ export function SettingsForm({
             <p className="text-[0.68rem] text-ink-muted">
               Signed in as {adminEmail}
             </p>
+            {previewMode && (
+              <p className="mt-1 text-[0.65rem] leading-relaxed text-ink-muted">
+                Password changes are disabled in the hosted preview — the demo
+                sign-in is a browser-only gate.
+              </p>
+            )}
           </div>
         </div>
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
@@ -534,6 +548,7 @@ export function SettingsForm({
               type="password"
               autoComplete="current-password"
               required
+              disabled={previewMode}
             />
           </Field>
           <Field
@@ -548,6 +563,7 @@ export function SettingsForm({
               type="password"
               autoComplete="new-password"
               required
+              disabled={previewMode}
             />
           </Field>
           <Field
@@ -561,6 +577,7 @@ export function SettingsForm({
               type="password"
               autoComplete="new-password"
               required
+              disabled={previewMode}
             />
           </Field>
         </div>
@@ -573,7 +590,7 @@ export function SettingsForm({
           type="submit"
           variant="outline"
           className="mt-4"
-          disabled={passwordPending}
+          disabled={previewMode || passwordPending}
         >
           {passwordPending ? (
             <>

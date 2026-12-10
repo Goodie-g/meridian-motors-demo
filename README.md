@@ -9,6 +9,7 @@ A premium vehicle dealership website and inventory administration dashboard for 
 - Protected dealer dashboard for inventory, enquiries, image uploads, and showroom settings.
 - Supabase PostgreSQL, Auth, and Storage integration with row-level security.
 - Local JSON demo repository when Supabase environment variables are not configured.
+- Hosted admin sandbox that saves edits in the visitor's browser only.
 - Seed inventory and optimized local vehicle photography.
 
 ## Local demo
@@ -33,6 +34,17 @@ You can change these values in `.env.local` with `DEMO_ADMIN_EMAIL` and `DEMO_AD
 To run an editable demo locally while keeping Supabase configured in `.env.local`, stop any running Next.js dev server and use `npm run dev:demo`. It binds only to `127.0.0.1`; vehicle, enquiry, settings, and upload changes are stored in this computer's local demo files and never sync to Supabase or the hosted site. Use this mode to demonstrate admin editing safely.
 
 The local JSON repository is intended for evaluation and development, not as the backing store for a serverless or multi-instance production deployment.
+
+## Hosted admin sandbox
+
+When Supabase is configured, `/admin` does not read or write Supabase. Instead it opens a device-local sandbox so visitors can explore the full dashboard safely:
+
+- Sign in at `/admin/login` with the demo credentials shown on the page, or press **Fill demo credentials**. The hosted preview uses the same public demo account as the local demo; it is not real authentication and grants no Supabase access.
+- The sandbox starts from the bundled seed catalog and is stored in the visitor's browser (IndexedDB, with a localStorage fallback). Vehicles, enquiries, settings, and uploads can all be edited; uploaded photographs are downscaled and kept as inline data URLs, never sent to the server.
+- The banner inside the dashboard explains that changes are local, and **Reset demo data** restores the bundled seed at any time.
+- Password changes are disabled in the sandbox. Because everything stays in the browser, the public website, Supabase records, storage, and other visitors are never affected.
+
+Clearing site data for the deployment removes the sandbox and its uploads from that browser.
 
 ## Supabase setup
 
@@ -59,11 +71,11 @@ The application selects Supabase whenever both `NEXT_PUBLIC_SUPABASE_URL` and `N
    SUPABASE_STORAGE_BUCKET=vehicle-images
    ```
 
-7. Restart the development server and sign in at `/admin/login` with the Supabase Auth account. Demo credentials are not shown in Supabase mode.
+7. Restart the development server. With Supabase configured, `/admin/login` unlocks the browser-only sandbox described above instead of a shared server account; the demo credentials are displayed on the page. A private Supabase Auth account can still sign in and inspect the read-only hosted dashboard.
 
 The migrations create the public `vehicle-images` bucket, limit uploads to 8 MB and approved image MIME types, and apply RLS policies. Public visitors can read published listings and submit new enquiries. In hosted demo mode, admins may inspect data but cannot change shared inventory, settings, enquiries, media, or account passwords through the app. Public storage reads remain enabled; storage writes are disabled.
 
-For editable admin testing on your own computer, leave the Supabase variables blank locally so the app uses the local JSON demo repository and demo credentials. Those local edits do not affect the hosted Supabase site. Do not create a shared Supabase admin account for a public demo unless you intend to maintain shared content.
+For editable admin testing on your own computer, use `npm run dev:demo` (JSON repository) or the hosted browser sandbox. Neither can change the shared Supabase site. Do not create a shared Supabase admin account for a public demo unless you intend to maintain shared content.
 
 For production, set the same Supabase variables and the canonical `NEXT_PUBLIC_SITE_URL` in the hosting provider. Configure Supabase Auth's allowed redirect URLs for the deployed domain. The in-memory rate limiter is useful for a single-instance demo; use a distributed limiter (for example, Redis/Upstash or a database-backed counter) for multi-instance production traffic.
 

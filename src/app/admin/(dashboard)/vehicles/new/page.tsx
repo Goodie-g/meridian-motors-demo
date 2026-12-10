@@ -6,10 +6,12 @@ import { AdminPageHeader } from "@/components/admin/page-header";
 import { VehicleForm } from "@/components/admin/vehicle-form";
 import { Button } from "@/components/ui/button";
 import { getDealershipSettings } from "@/lib/data/repository";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 export const metadata: Metadata = { title: "New vehicle" };
 
 export default async function NewVehiclePage() {
+  if (isSupabaseConfigured()) return null;
   const settings = await getDealershipSettings();
 
   return (
