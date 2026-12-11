@@ -2,15 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  ChevronDown,
-  RotateCcw,
-  Search,
-  SlidersHorizontal,
-  X,
-} from "lucide-react";
+import { RotateCcw, Search, SlidersHorizontal, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { FormSelect } from "@/components/ui/form-select";
 import {
   Sheet,
   SheetContent,
@@ -78,21 +73,13 @@ function NativeSelect({
   ariaLabel: string;
 }) {
   return (
-    <span className="relative block">
-      <select
-        aria-label={ariaLabel}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className="h-10 w-full appearance-none rounded-lg border border-line bg-paper pl-3 pr-8 text-[0.82rem] text-ink focus:border-ink focus:outline-none"
-      >
-        {options.map((option) => (
-          <option key={option.label} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 size-3.5 -translate-y-1/2 text-ink-muted" />
-    </span>
+    <FormSelect
+      ariaLabel={ariaLabel}
+      value={value}
+      onValueChange={onChange}
+      options={options}
+      variant="compact"
+    />
   );
 }
 
@@ -419,22 +406,15 @@ export function InventorySearch({
 export function InventorySort({ query }: { query: Query }) {
   const router = useRouter();
   return (
-    <span className="relative inline-block">
-      <select
-        aria-label="Sort vehicles"
-        value={query.sort ?? "newest"}
-        onChange={(event) =>
-          pushQuery(router, query, { sort: event.target.value })
-        }
-        className="h-10 appearance-none rounded-full border border-line bg-paper pl-4 pr-9 text-[0.78rem] font-medium text-ink focus:border-ink focus:outline-none"
-      >
-        {SORT_OPTIONS.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-3.5 -translate-y-1/2 text-ink-muted" />
-    </span>
+    <FormSelect
+      ariaLabel="Sort vehicles"
+      variant="pill"
+      value={query.sort ?? "newest"}
+      onValueChange={(value) => pushQuery(router, query, { sort: value })}
+      options={SORT_OPTIONS.map((option) => ({
+        value: option.value,
+        label: option.label,
+      }))}
+    />
   );
 }

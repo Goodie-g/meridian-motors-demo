@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { ArrowRight, ChevronDown, Search } from "lucide-react";
+import { ArrowRight, Search } from "lucide-react";
 
+import { FormSelect } from "@/components/ui/form-select";
 import { BODY_TYPES } from "@/lib/constants";
 
 const budgets = [
@@ -32,35 +33,27 @@ export function HomeSearch({ total }: { total: number }) {
             />
           </div>
           <div className="relative border-line sm:border-l">
-            <select
+            <FormSelect
               name="bodyType"
-              aria-label="Body type"
-              className="h-12 w-full appearance-none rounded-xl bg-transparent pl-4 pr-9 text-sm text-ink focus:outline-none"
+              ariaLabel="Body type"
+              variant="bare"
               defaultValue=""
-            >
-              <option value="">Any body style</option>
-              {BODY_TYPES.map((type) => (
-                <option key={type} value={type}>
-                  {type}
-                </option>
-              ))}
-            </select>
-            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-ink-muted" />
+              placeholder="Any body style"
+              options={[
+                { value: "", label: "Any body style" },
+                ...BODY_TYPES.map((type) => ({ value: type, label: type })),
+              ]}
+            />
           </div>
           <div className="relative border-line sm:border-l">
-            <select
+            <FormSelect
               name="maxPrice"
-              aria-label="Maximum budget"
-              className="h-12 w-full appearance-none rounded-xl bg-transparent pl-4 pr-9 text-sm text-ink focus:outline-none"
+              ariaLabel="Maximum budget"
+              variant="bare"
               defaultValue=""
-            >
-              {budgets.map((budget) => (
-                <option key={budget.label} value={budget.value}>
-                  {budget.label}
-                </option>
-              ))}
-            </select>
-            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-ink-muted" />
+              placeholder="Any budget"
+              options={budgets}
+            />
           </div>
           <button
             type="submit"

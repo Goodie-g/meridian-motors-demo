@@ -17,16 +17,17 @@ const SheetContent = React.forwardRef<
   }
 >(({ className, children, side = "right", ...props }, ref) => (
   <DialogPrimitive.Portal>
-    <DialogPrimitive.Overlay className="fixed inset-0 z-[70] bg-ink/50 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
+    <DialogPrimitive.Overlay className="overlay-motion fixed inset-0 z-[70] bg-ink/50 backdrop-blur-sm" />
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed inset-y-0 z-[75] flex w-[min(92vw,26rem)] flex-col bg-ivory shadow-2xl transition ease-in-out data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:duration-200 data-[state=open]:duration-300",
+        "sheet-motion fixed inset-y-0 z-[75] flex w-[min(92vw,26rem)] flex-col bg-ivory shadow-2xl",
         side === "right"
-          ? "right-0 border-l border-line data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right"
-          : "left-0 border-r border-line data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left",
+          ? "right-0 border-l border-line"
+          : "left-0 border-r border-line",
         className,
       )}
+      data-side={side}
       {...props}
     >
       {children}

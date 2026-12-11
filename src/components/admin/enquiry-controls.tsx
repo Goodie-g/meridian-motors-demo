@@ -10,6 +10,7 @@ import {
   adminSetEnquiryStatusAction,
 } from "@/app/actions/enquiries";
 import { Button } from "@/components/ui/button";
+import { FormSelect } from "@/components/ui/form-select";
 import {
   Dialog,
   DialogContent,
@@ -49,32 +50,19 @@ export function EnquiryStatusSelect({
   };
 
   return (
-    <span className="relative inline-flex items-center">
-      <select
-        value={status}
-        onChange={(event) => update(event.target.value as EnquiryStatus)}
-        disabled={pending}
-        aria-label="Enquiry status"
-        className="h-8 appearance-none rounded-full border border-line bg-paper pl-3 pr-8 text-[0.66rem] font-medium capitalize text-ink focus:border-ink focus:outline-none disabled:opacity-60"
-      >
-        <option value="new">New</option>
-        <option value="contacted">Contacted</option>
-        <option value="follow-up">Follow-up</option>
-        <option value="closed">Closed</option>
-      </select>
-      {pending ? (
-        <Loader2 className="pointer-events-none absolute right-2.5 top-1/2 size-3 -translate-y-1/2 animate-spin text-ink-muted" />
-      ) : (
-        <svg
-          className="pointer-events-none absolute right-2.5 top-1/2 size-2.5 -translate-y-1/2 text-ink-muted"
-          viewBox="0 0 10 6"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path d="M1 1l4 4 4-4" stroke="currentColor" strokeWidth="1.4" />
-        </svg>
-      )}
-    </span>
+    <FormSelect
+      ariaLabel="Enquiry status"
+      variant="status"
+      value={status}
+      pending={pending}
+      onValueChange={(next) => update(next as EnquiryStatus)}
+      options={[
+        { value: "new", label: "New" },
+        { value: "contacted", label: "Contacted" },
+        { value: "follow-up", label: "Follow-up" },
+        { value: "closed", label: "Closed" },
+      ]}
+    />
   );
 }
 

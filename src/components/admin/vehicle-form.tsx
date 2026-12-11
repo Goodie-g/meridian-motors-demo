@@ -22,6 +22,7 @@ import {
   type VehicleActionState,
 } from "@/app/actions/vehicles";
 import { Button } from "@/components/ui/button";
+import { FormSelect } from "@/components/ui/form-select";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -125,18 +126,12 @@ function SelectField({
 }) {
   return (
     <Field label={label} htmlFor={name} error={error} className={className}>
-      <select
+      <FormSelect
         id={name}
         name={name}
         defaultValue={defaultValue}
-        className="h-11 w-full rounded-lg border border-line bg-paper px-3 text-sm text-ink focus:border-ink focus:outline-none"
-      >
-        {options.map((option) => (
-          <option key={option} value={option}>
-            {option}
-          </option>
-        ))}
-      </select>
+        options={options.map((option) => ({ value: option, label: option }))}
+      />
     </Field>
   );
 }
@@ -801,22 +796,17 @@ export function VehicleForm({
                   placeholder="e.g. Factory rear entertainment"
                   className="h-10 flex-1 text-sm"
                 />
-                <select
+                <FormSelect
+                  ariaLabel="Custom feature category"
+                  variant="compact"
                   value={customCategory}
-                  onChange={(event) =>
-                    setCustomCategory(event.target.value as FeatureCategory)
+                  onValueChange={(value) =>
+                    setCustomCategory(value as FeatureCategory)
                   }
-                  aria-label="Custom feature category"
-                  className="h-10 rounded-lg border border-line bg-paper px-3 text-sm"
-                >
-                  {(Object.keys(FEATURE_CATALOG) as FeatureCategory[]).map(
-                    (category) => (
-                      <option key={category} value={category}>
-                        {category}
-                      </option>
-                    ),
+                  options={(Object.keys(FEATURE_CATALOG) as FeatureCategory[]).map(
+                    (category) => ({ value: category, label: category }),
                   )}
-                </select>
+                />
                 <Button
                   type="button"
                   variant="outline"
@@ -871,31 +861,31 @@ export function VehicleForm({
           <Section title="Publishing" className="p-5">
             <div className="space-y-4">
               <Field label="Status" htmlFor="status" error={error("status")}>
-                <select
+                <FormSelect
                   id="status"
                   name="status"
                   defaultValue={vehicle?.status ?? "draft"}
-                  className="h-11 w-full rounded-lg border border-line bg-paper px-3 text-sm focus:border-ink focus:outline-none"
-                >
-                  <option value="draft">Draft — hidden from site</option>
-                  <option value="published">Published — live</option>
-                </select>
+                  options={[
+                    { value: "draft", label: "Draft — hidden from site" },
+                    { value: "published", label: "Published — live" },
+                  ]}
+                />
               </Field>
               <Field
                 label="Availability"
                 htmlFor="availability"
                 error={error("availability")}
               >
-                <select
+                <FormSelect
                   id="availability"
                   name="availability"
                   defaultValue={vehicle?.availability ?? "available"}
-                  className="h-11 w-full rounded-lg border border-line bg-paper px-3 text-sm focus:border-ink focus:outline-none"
-                >
-                  <option value="available">Available</option>
-                  <option value="reserved">Reserved</option>
-                  <option value="sold">Sold</option>
-                </select>
+                  options={[
+                    { value: "available", label: "Available" },
+                    { value: "reserved", label: "Reserved" },
+                    { value: "sold", label: "Sold" },
+                  ]}
+                />
               </Field>
               <label className="flex items-center justify-between gap-3 rounded-lg bg-sand/40 px-3 py-2.5">
                 <span>

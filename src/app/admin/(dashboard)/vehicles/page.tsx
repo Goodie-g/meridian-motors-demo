@@ -16,6 +16,7 @@ import { AdminPageHeader } from "@/components/admin/page-header";
 import { VehicleRowActions } from "@/components/admin/vehicle-row-actions";
 import { AvailabilityBadge } from "@/components/availability-badge";
 import { Button } from "@/components/ui/button";
+import { FormSelect } from "@/components/ui/form-select";
 import { getAdminVehicles } from "@/lib/data/repository";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import {
@@ -91,40 +92,46 @@ export default async function AdminVehiclesPage({
             />
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <select
+            <FormSelect
               name="status"
+              ariaLabel="Filter by status"
+              variant="compact"
+              className="w-auto text-xs"
               defaultValue={query.status ?? ""}
-              aria-label="Filter by status"
-              className="h-10 rounded-lg border border-line bg-paper px-3 text-xs text-ink focus:border-ink focus:outline-none"
-            >
-              <option value="">All statuses</option>
-              <option value="published">Published</option>
-              <option value="draft">Draft</option>
-            </select>
-            <select
+              options={[
+                { value: "", label: "All statuses" },
+                { value: "published", label: "Published" },
+                { value: "draft", label: "Draft" },
+              ]}
+            />
+            <FormSelect
               name="availability"
+              ariaLabel="Filter by availability"
+              variant="compact"
+              className="w-auto text-xs"
               defaultValue={query.availability ?? ""}
-              aria-label="Filter by availability"
-              className="h-10 rounded-lg border border-line bg-paper px-3 text-xs text-ink focus:border-ink focus:outline-none"
-            >
-              <option value="">All availability</option>
-              <option value="available">Available</option>
-              <option value="reserved">Reserved</option>
-              <option value="sold">Sold</option>
-            </select>
-            <select
+              options={[
+                { value: "", label: "All availability" },
+                { value: "available", label: "Available" },
+                { value: "reserved", label: "Reserved" },
+                { value: "sold", label: "Sold" },
+              ]}
+            />
+            <FormSelect
               name="sort"
+              ariaLabel="Sort vehicles"
+              variant="compact"
+              className="w-auto text-xs"
               defaultValue={query.sort ?? "newest"}
-              aria-label="Sort vehicles"
-              className="h-10 rounded-lg border border-line bg-paper px-3 text-xs text-ink focus:border-ink focus:outline-none"
-            >
-              <option value="newest">Newest first</option>
-              <option value="oldest">Oldest first</option>
-              <option value="price-asc">Price: low to high</option>
-              <option value="price-desc">Price: high to low</option>
-              <option value="year-desc">Model year</option>
-              <option value="mileage-asc">Lowest mileage</option>
-            </select>
+              options={[
+                { value: "newest", label: "Newest first" },
+                { value: "oldest", label: "Oldest first" },
+                { value: "price-asc", label: "Price: low to high" },
+                { value: "price-desc", label: "Price: high to low" },
+                { value: "year-desc", label: "Model year" },
+                { value: "mileage-asc", label: "Lowest mileage" },
+              ]}
+            />
             <Button type="submit" size="sm">
               Apply
             </Button>

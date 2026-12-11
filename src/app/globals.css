@@ -258,6 +258,180 @@
   }
 }
 
+/*
+ * Radix overlays mount and unmount through presence detection, so the
+ * enter/exit motion lives on data-state selectors here instead of utility
+ * classes. Transform origins come from Radix for anchored popovers.
+ */
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translate3d(var(--menu-x, 0px), var(--menu-y, 6px), 0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes menu-out {
+  from {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.97) translate3d(var(--menu-x, 0px), var(--menu-y, 6px), 0);
+  }
+}
+
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes overlay-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes dialog-out {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.98);
+  }
+}
+
+@keyframes sheet-in-right {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes sheet-out-right {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes sheet-in-left {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes sheet-out-left {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@layer utilities {
+  .menu-motion {
+    transform-origin: var(
+      --radix-dropdown-menu-content-transform-origin,
+      var(
+        --radix-select-content-transform-origin,
+        var(--radix-popover-content-transform-origin, center)
+      )
+    );
+  }
+
+  .menu-motion[data-side="top"] {
+    --menu-y: -6px;
+  }
+  .menu-motion[data-side="bottom"] {
+    --menu-y: 6px;
+  }
+  .menu-motion[data-side="left"] {
+    --menu-x: -8px;
+    --menu-y: 0px;
+  }
+  .menu-motion[data-side="right"] {
+    --menu-x: 8px;
+    --menu-y: 0px;
+  }
+
+  .menu-motion[data-state="open"] {
+    animation: menu-in 170ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .menu-motion[data-state="closed"] {
+    animation: menu-out 120ms ease-in forwards;
+  }
+
+  .overlay-motion[data-state="open"] {
+    animation: overlay-in 200ms ease;
+  }
+  .overlay-motion[data-state="closed"] {
+    animation: overlay-out 150ms ease forwards;
+  }
+
+  .dialog-motion[data-state="open"] {
+    animation: dialog-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .dialog-motion[data-state="closed"] {
+    animation: dialog-out 160ms ease-in forwards;
+  }
+
+  .sheet-motion[data-state="open"] {
+    animation-duration: 280ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    animation-fill-mode: both;
+  }
+  .sheet-motion[data-state="closed"] {
+    animation-duration: 200ms;
+    animation-timing-function: ease-in;
+    animation-fill-mode: forwards;
+  }
+  .sheet-motion[data-side="right"][data-state="open"] {
+    animation-name: sheet-in-right;
+  }
+  .sheet-motion[data-side="right"][data-state="closed"] {
+    animation-name: sheet-out-right;
+  }
+  .sheet-motion[data-side="left"][data-state="open"] {
+    animation-name: sheet-in-left;
+  }
+  .sheet-motion[data-side="left"][data-state="closed"] {
+    animation-name: sheet-out-left;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

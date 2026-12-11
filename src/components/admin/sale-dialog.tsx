@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import { recordSaleAction, type SaleActionState } from "@/app/actions/sales";
 import { Button } from "@/components/ui/button";
+import { FormSelect } from "@/components/ui/form-select";
 import {
   Dialog,
   DialogContent,
@@ -90,6 +91,7 @@ export function SaleDialog({
   const [soldAt, setSoldAt] = useState(() =>
     new Date().toISOString().slice(0, 10),
   );
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cash");
 
   const selected = vehicles.find((vehicle) => vehicle.id === vehicleId);
   const balance = Math.max(
@@ -114,6 +116,7 @@ export function SaleDialog({
       setSalePrice(first ? String(first.price) : "");
       setAmountPaid(first ? String(first.price) : "");
       setSoldAt(new Date().toISOString().slice(0, 10));
+      setPaymentMethod("cash");
     }
     setOpen(next);
   };
@@ -164,22 +167,18 @@ export function SaleDialog({
             )}
 
             <Field label="Vehicle" htmlFor="sale-vehicle" error={error("vehicleId")}>
-              <select
+              <FormSelect
                 id="sale-vehicle"
                 name="vehicleId"
                 value={vehicleId}
-                onChange={(event) => chooseVehicle(event.target.value)}
-                required
-                className="h-11 w-full rounded-lg border border-line bg-paper px-3.5 text-sm text-ink focus:border-ink focus:outline-none"
-              >
-                {vehicles.map((vehicle) => (
-                  <option key={vehicle.id} value={vehicle.id}>
-                    {vehicle.label} —{" "}
-                    {formatCurrency(vehicle.price, vehicle.currency)}
-                    {vehicle.availability === "reserved" ? " (reserved)" : ""}
-                  </option>
-                ))}
-              </select>
+                onValueChange={chooseVehicle}
+                options={vehicles.map((vehicle) => ({
+                  value: vehicle.id,
+                  label: `${vehicle.label} — ${formatCurrency(vehicle.price, vehicle.currency)}${
+                    vehicle.availability === "reserved" ? " (reserved)" : ""
+                  }`,
+                }))}
+              />
               {selected && (
                 <p className="mt-1 text-[0.65rem] text-ink-muted">
                   Listed at {formatCurrency(selected.price, selected.currency)}
@@ -298,18 +297,18 @@ export function SaleDialog({
                 htmlFor="sale-method"
                 error={error("paymentMethod")}
               >
-                <select
+                <FormSelect
                   id="sale-method"
                   name="paymentMethod"
-                  defaultValue="cash"
-                  className="h-11 w-full rounded-lg border border-line bg-paper px-3.5 text-sm text-ink focus:border-ink focus:outline-none"
-                >
-                  {PAYMENT_METHODS.map((method) => (
-                    <option key={method} value={method}>
-                      {PAYMENT_METHOD_LABELS[method]}
-                    </option>
-                  ))}
-                </select>
+                  value={paymentMethod}
+                  onValueChange={(value) =>
+                    setPaymentMethod(value as PaymentMethod)
+                  }
+                  options={PAYMENT_METHODS.map((method) => ({
+                    value: method,
+                    label: PAYMENT_METHOD_LABELS[method],
+                  }))}
+                />
               </Field>
             </div>
 

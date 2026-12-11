@@ -19,6 +19,7 @@ import { SandboxImage } from "@/components/admin/sandbox/sandbox-image";
 import { VehicleRowActions } from "@/components/admin/vehicle-row-actions";
 import { AvailabilityBadge } from "@/components/availability-badge";
 import { Button } from "@/components/ui/button";
+import { FormSelect } from "@/components/ui/form-select";
 import { useSandbox } from "@/lib/sandbox/context";
 import { selectAdminVehicles } from "@/lib/sandbox/selectors";
 import type { VehicleStatus } from "@/lib/types";
@@ -108,49 +109,55 @@ export function VehiclesSection() {
             />
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <select
+            <FormSelect
+              ariaLabel="Filter by status"
+              variant="compact"
+              className="w-auto text-xs"
               value={status}
-              onChange={(event) => {
-                setStatus(event.target.value);
+              onValueChange={(value) => {
+                setStatus(value);
                 resetPage();
               }}
-              aria-label="Filter by status"
-              className="h-10 rounded-lg border border-line bg-paper px-3 text-xs text-ink focus:border-ink focus:outline-none"
-            >
-              <option value="">All statuses</option>
-              <option value="published">Published</option>
-              <option value="draft">Draft</option>
-            </select>
-            <select
+              options={[
+                { value: "", label: "All statuses" },
+                { value: "published", label: "Published" },
+                { value: "draft", label: "Draft" },
+              ]}
+            />
+            <FormSelect
+              ariaLabel="Filter by availability"
+              variant="compact"
+              className="w-auto text-xs"
               value={availability}
-              onChange={(event) => {
-                setAvailability(event.target.value);
+              onValueChange={(value) => {
+                setAvailability(value);
                 resetPage();
               }}
-              aria-label="Filter by availability"
-              className="h-10 rounded-lg border border-line bg-paper px-3 text-xs text-ink focus:border-ink focus:outline-none"
-            >
-              <option value="">All availability</option>
-              <option value="available">Available</option>
-              <option value="reserved">Reserved</option>
-              <option value="sold">Sold</option>
-            </select>
-            <select
+              options={[
+                { value: "", label: "All availability" },
+                { value: "available", label: "Available" },
+                { value: "reserved", label: "Reserved" },
+                { value: "sold", label: "Sold" },
+              ]}
+            />
+            <FormSelect
+              ariaLabel="Sort vehicles"
+              variant="compact"
+              className="w-auto text-xs"
               value={sort}
-              onChange={(event) => {
-                setSort(event.target.value);
+              onValueChange={(value) => {
+                setSort(value);
                 resetPage();
               }}
-              aria-label="Sort vehicles"
-              className="h-10 rounded-lg border border-line bg-paper px-3 text-xs text-ink focus:border-ink focus:outline-none"
-            >
-              <option value="newest">Newest first</option>
-              <option value="oldest">Oldest first</option>
-              <option value="price-asc">Price: low to high</option>
-              <option value="price-desc">Price: high to low</option>
-              <option value="year-desc">Model year</option>
-              <option value="mileage-asc">Lowest mileage</option>
-            </select>
+              options={[
+                { value: "newest", label: "Newest first" },
+                { value: "oldest", label: "Oldest first" },
+                { value: "price-asc", label: "Price: low to high" },
+                { value: "price-desc", label: "Price: high to low" },
+                { value: "year-desc", label: "Model year" },
+                { value: "mileage-asc", label: "Lowest mileage" },
+              ]}
+            />
             {filtersActive && (
               <button
                 type="button"
