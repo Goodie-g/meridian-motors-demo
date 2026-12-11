@@ -503,7 +503,7 @@ export default async function HomePage() {
                 underneath. Book a viewing and we will have the car ready.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Button asChild size="lg">
+                <Button asChild size="lg" className="booking-cta">
                   <Link href="/contact">
                     Book a viewing
                     <ArrowUpRight className="size-4" />

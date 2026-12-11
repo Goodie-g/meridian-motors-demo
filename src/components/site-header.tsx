@@ -129,7 +129,11 @@ export function SiteHeader({ settings }: { settings: DealershipSettings }) {
             >
               <Phone className="size-4" />
             </a>
-            <Button asChild className="hidden sm:inline-flex" size="sm">
+            <Button
+              asChild
+              className="booking-cta hidden sm:inline-flex"
+              size="sm"
+            >
               <Link href="/contact">
                 Book a viewing
                 <ArrowUpRight className="size-3.5" />
